@@ -1,0 +1,5 @@
+# Local database credentials. Never commit.
+*.local.credentials
+
+# Flyway user settings
+*.user.toml

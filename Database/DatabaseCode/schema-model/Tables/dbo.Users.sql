@@ -1,0 +1,9 @@
+CREATE TABLE [dbo].[Users]
+(
+[ID] [int] NOT NULL,
+[NAME] [varchar] (100) NOT NULL,
+[email] [varchar] (300) NOT NULL
+)
+GO
+ALTER TABLE [dbo].[Users] ADD CONSTRAINT [PK__Users__3214EC27F558AF19] PRIMARY KEY CLUSTERED ([ID])
+GO
