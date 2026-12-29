@@ -137,3 +137,7 @@ table = "Brands"
 [[redgateCompare.staticDataTables]]
 schema = "dbo"
 table = "Status"
+
+[[redgateCompare.staticDataTables]]
+schema = "dbo"
+table = "tblUserLinkType"

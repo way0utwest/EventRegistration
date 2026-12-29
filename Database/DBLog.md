@@ -2,6 +2,16 @@
 
 Newest entries first.
 
+## 2026-12-29: User links tables
+
+Added two tables to the schema model and applied them to development with the Flyway MCP server: `tblUserLinkType` and `tblUserLink`, a key and value store for each user's profile links. They are the first objects named to the `sql-naming-standards` skill (`tbl` prefix, `<Entity>ID`, `<Entity>PK`, `FK_<Parent>_<Child>_<Column>`). Added the four `spGET_`, `spINS_`, `spUPD_` and `spDEL_` procedures for each. No migrations were generated.
+
+- `tblUserLinkType` is the list of keys and is static data, now listed in `flyway.toml`. It has 9 rows: LinkedIn, X, Bluesky, Mastodon, YouTube, GitHub, Blog, Website and Sessionize. `UrlPrefix` is set where a profile URL has a fixed start.
+- `tblUserLink` holds one row per link: `UserID`, `UserLinkTypeID` and `LinkValue` (a URL or a handle, up to 500 characters). A user can have several links of one type, but not the same value twice.
+- `UserID` references `Users.ID`, which has no `IDENTITY` and a system-named primary key (see the phase 3 fixes in `plan.md`).
+- Capturing the static data also listed the `Brands` and `Status` data files in `RedGateDatabaseInfo.xml`, which had a count of 0.
+- Tested the insert procedure in a rolled-back transaction. Comparing dev with the schema model afterwards found no differences.
+
 ## 2026-12-29: Sample events script
 
 Added `DevScripts/02-SeedEvents.sql`: three past events from the sqlsaturday.com past events list, under the SQL Saturday brand. It adds venues, events, page settings, a website link and tags for each. It is a dev script, not a migration, and is safe to run again.
