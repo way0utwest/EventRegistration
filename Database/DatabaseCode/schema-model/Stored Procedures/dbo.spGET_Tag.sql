@@ -1,0 +1,18 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spGET_Tag]
+    @TagID int = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT [ID],
+           [Name]
+    FROM [dbo].[Tags]
+    WHERE (@TagID IS NULL OR [ID] = @TagID)
+    ORDER BY [ID]
+    OPTION (RECOMPILE);
+END;
+GO

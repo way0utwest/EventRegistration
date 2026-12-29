@@ -1,0 +1,10 @@
+CREATE TABLE [dbo].[Tags]
+(
+[ID] [int] NOT NULL IDENTITY(1, 1),
+[Name] [nvarchar] (100) NOT NULL
+)
+GO
+ALTER TABLE [dbo].[Tags] ADD CONSTRAINT [PK_Tags] PRIMARY KEY CLUSTERED ([ID])
+GO
+ALTER TABLE [dbo].[Tags] ADD CONSTRAINT [UQ_Tags_Name] UNIQUE NONCLUSTERED ([Name])
+GO

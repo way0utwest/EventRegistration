@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_Precon]
+    @PreconID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Precons]
+    WHERE [ID] = @PreconID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

@@ -2,6 +2,13 @@ databaseType = "SqlServer"
 id = "55955b3a-d166-4ed2-85eb-85acbab8c16a"
 name = "EventRegistrationDB"
 
+[environments.test]
+url = "jdbc:sqlserver://Aristotle;instanceName=SQL2022;databaseName=EventRegistration;encrypt=mandatory;integratedSecurity=true;trustServerCertificate=true"
+displayName = "Test database"
+
+[environments.target2]
+url = "jdbc:sqlserver://localhost:51433;authentication=sqlPassword;databaseName=EventRegistration;encrypt=mandatory;trustServerCertificate=true"
+
 [flyway]
 callbackLocations = [ "filesystem:callbacks" ]
 defaultSchema = "dbo"
@@ -12,6 +19,10 @@ outOfOrder = true
 schemaModelLocation = "schema-model"
 validateMigrationNaming = true
 
+  [flyway.check]
+  sqlfluffCustomRulesPath = "codeanalysis/FlywayRules"
+  rulesConfig = "sqlfluff.cfg"
+
 [flyway.sqlserver.clean]
 mode = "all"
 
@@ -20,9 +31,8 @@ developmentEnvironment = "development"
 shadowEnvironment = "shadow"
 showDeploymentDecision = true
 
-[redgateCompare]
-  [redgateCompare.sqlserver]
-  filterFile = "Filter.scpf"
+[redgateCompare.sqlserver]
+filterFile = "Filter.scpf"
 
 [redgateCompare.sqlserver.options.behavior]
 addCreateOrAlterForRerunnableScripts = false
@@ -113,3 +123,11 @@ reseedIdentityColumns = false
 skipIntegrityChecksForForeignKeys = false
 transportClrDataTypesAsBinary = false
 useExistenceChecks = false
+
+[[redgateCompare.staticDataTables]]
+schema = "dbo"
+table = "Brands"
+
+[[redgateCompare.staticDataTables]]
+schema = "dbo"
+table = "Status"

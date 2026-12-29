@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_Sponsor]
+    @SponsorID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Sponsors]
+    WHERE [ID] = @SponsorID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

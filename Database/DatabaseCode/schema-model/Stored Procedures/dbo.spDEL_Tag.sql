@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_Tag]
+    @TagID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Tags]
+    WHERE [ID] = @TagID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

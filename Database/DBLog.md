@@ -1,0 +1,78 @@
+# Database change log
+
+Newest entries first.
+
+## 2026-12-29: SQL Server 2019 code analysis rules
+
+Added the SS22 and SS25 SQLFluff packs from [FlywayCodeAnalysis](https://github.com/way0utwest/FlywayCodeAnalysis) to `DatabaseCode/codeanalysis`, plus `sqlfluff.cfg` and `[flyway.check]` settings. No database changes.
+
+- A test script using `GREATEST`, `JSON_OBJECT` and `REGEXP_REPLACE` raised one error for each.
+- `V001` has no version violations. It has 10 from the standard rules: ST09 (8), ST06 (1) and RG07 (1). Those three rules are set to warnings.
+- `large_file_skip_byte_limit` is 0, so large migrations are not skipped.
+
+## 2026-12-29: First migration generated
+
+Created `EventRegistration_Shadow` on localhost and generated `DatabaseCode/migrations/V001_20261229102357__initial_schema.sql` with the Flyway command line. It holds the whole schema model, including the `Status` and `Brands` data.
+
+- Migrated the empty shadow database with it, then compared the schema model with shadow: no differences.
+- Development already had these objects, so it was not migrated. It was baselined at version `001.20261229102357`, which added `flyway_schema_history`.
+- The local server is version 17.0 (SQL Server 2025), so the script is not yet tested on SQL Server 2019.
+
+## 2026-12-29: Table procedures added to development
+
+Added 64 procedures to the schema model and applied them to development with the Flyway MCP server: `spGET_`, `spINS_`, `spUPD_` and `spDEL_` for each of the 16 tables, following the `sql-naming-standards` skill. No migrations were generated.
+
+- They are in `dbo`, so the `web_app` role cannot run them.
+- `spINS_Status`, `spINS_User` and `spINS_Registration` take the ID, because those tables have no `IDENTITY`. `spINS_EventPageSetting` and `spINS_EventTag` take their key values.
+- `EventTags` has only key columns, so `spUPD_EventTag` moves a row to `@NewTagID`.
+- `spUPD_` procedures replace every non-key column, so callers must pass them all.
+- `Status` and `Brands` are static data. Changes made with these procedures are overwritten by the next Flyway deployment unless saved to the schema model.
+
+## 2026-12-24: Phase 1 schema model applied to development
+
+Applied the schema model in `DatabaseCode/schema-model` to the development database (`EventRegistration` on localhost) with the Flyway MCP server. The update used the `develop_state` toolset: compare the schema model with development, review the diff, then apply all 25 changes. No migrations were generated.
+
+### Checks before applying
+
+- `Events`, `Status`, `Users` and `Registration` all had 0 rows, so the `Events` rebuild lost no data.
+- `Status` was empty, so no rows were removed when Flyway matched it to the schema model.
+
+### Changes applied
+
+| Object | Change |
+| --- | --- |
+| `dbo.Events` | Rebuilt. Added `IDENTITY` on `ID`, `BrandID`, `EventNumber`, `Slug`, `TimeZoneId`, `IsVirtual`, `VenueID`, `LunchPrice` and `Currency`. Description is now `nvarchar(max)`, dates are `datetime2(0)`, and `Capacity` and `Deadline` are nullable. Added primary key, unique keys on brand and slug and on brand and event number, check constraints, three indexes, and foreign keys to `Brands`, `Status` and `Venues`. |
+| `dbo.Status` | Added a named primary key. |
+| `dbo.Brands` | New. One row per event brand. |
+| `dbo.Venues` | New. |
+| `dbo.EventPageSettings` | New. One row per event: layout, colors, registration, sponsor and Sessionize settings. |
+| `dbo.EventLinks` | New. |
+| `dbo.EventOrganizers` | New. |
+| `dbo.Precons` | New. |
+| `dbo.PreconSpeakers` | New. |
+| `dbo.SponsorLevels` | New. |
+| `dbo.Sponsors` | New. |
+| `dbo.Tags`, `dbo.EventTags` | New. |
+| `dbo.ExternalEvents` | New. |
+| `web` schema, `web_app` role | New. `web_app` has `EXECUTE` on the `web` schema and no table access. |
+| `web.GetBrandByHostName`, `web.GetUpcomingEvents`, `web.GetReservedEvents`, `web.GetPastEvents`, `web.GetEventBySlug`, `web.GetExternalEvents` | New read procedures. |
+| Static data | `Status`: Draft, Reserved, Published, Cancelled. `Brands`: Day of Data, SQL Saturday. |
+
+### Result
+
+- 16 tables and 6 `web` procedures in development.
+- `Status` has 4 rows and `Brands` has 2.
+
+### Not changed
+
+- `dbo.Users` and `dbo.Registration` are unchanged until phase 3. They still have the original design: no `IDENTITY`, `Registration.Email varchar(50)`, `Payment numeric(4,4)`, `Currency int`, system-named primary keys and no foreign keys.
+- The retention procedure `maintenance.PurgeAttendeeData` and its totals table are not built. They are phase 3.
+
+### Open items
+
+- The `Brands` static data has placeholder values. Both brands use `admin@sqlsaturday.com` as the contact email, and the SQL Saturday privacy and code of conduct URLs are guesses. Confirm before anything goes public.
+- The plan lists a Volunteers section, but no table or setting holds a volunteer link or text. If it is a link, add a column such as `VolunteerUrl` to `EventPageSettings`.
+- Create the `EventRegistration_Shadow` database and its `shadow` environment in `flyway.user.toml`.
+- Generate the first migrations in Flyway Desktop and test them on the shadow database. The `migrations` folder is still empty.
+- `flyway.toml` points at a `callbacks` folder that does not exist. Create it or remove the reference.
+- Commit the schema model and migrations together.

@@ -1,0 +1,5 @@
+CREATE SCHEMA [web]
+AUTHORIZATION [dbo]
+GO
+GRANT EXECUTE ON SCHEMA:: [web] TO [web_app]
+GO
