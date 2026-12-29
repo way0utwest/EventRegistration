@@ -2,6 +2,15 @@
 
 Newest entries first.
 
+## 2026-12-29: V002 migration for the user links tables
+
+Compared development with the schema model through the Flyway MCP server: no differences, so the model needed no update. Generated `DatabaseCode/migrations/V002_20261229124009__user_links.sql` with the Flyway command line (`diff` from the schema model to the migrations, built on shadow, then `generate`). Flyway named it `V002.`; it was renamed to `V002_` to match `V001`.
+
+- It creates `tblUserLink`, `tblUserLinkType`, their keys and index, the eight procedures and the foreign keys, then inserts the 9 link types.
+- Migrated the shadow database with it: success, and `tblUserLinkType` has 9 rows.
+- `flyway check -code -check.scope=all`: no violations in `V002`. The only warnings are the 10 already known in `V001`.
+- Development already had these objects, so V002 was marked as applied there with `migrate -skipExecutingMigrations=true`. Dev is now at `002.20261229124009`.
+
 ## 2026-12-29: User links tables
 
 Added two tables to the schema model and applied them to development with the Flyway MCP server: `tblUserLinkType` and `tblUserLink`, a key and value store for each user's profile links. They are the first objects named to the `sql-naming-standards` skill (`tbl` prefix, `<Entity>ID`, `<Entity>PK`, `FK_<Parent>_<Child>_<Column>`). Added the four `spGET_`, `spINS_`, `spUPD_` and `spDEL_` procedures for each. No migrations were generated.
