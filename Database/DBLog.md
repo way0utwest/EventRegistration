@@ -8,7 +8,7 @@ Added `DevScripts/02-SeedEvents.sql`: three past events from the sqlsaturday.com
 
 - #1165 Lima (19 Dec 2026), #1162 Houston (5 Dec 2026), #1155 Seattle (13 Nov 2026).
 - Times (08:00 to 17:00) and the Lima currency (PEN) are assumed. Each event uses a different layout.
-- Tested twice on `EventRegistration_Shadow`. `web.GetPastEvents` returns all three. Not yet run on development.
+- Tested twice on `EventRegistration_Shadow`. `web.GetPastEvents` returns all three. Then run on development, where the events got IDs 2 to 4.
 
 ## 2026-12-29: SQL Server 2019 code analysis rules
 
