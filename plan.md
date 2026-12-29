@@ -16,6 +16,7 @@ Items marked *assumed* are defaults to confirm or change.
 | Schema changes | Edit the schema model, then Flyway updates dev and generates the migrations | No hand-written migration scripts. The app never changes the schema. |
 | Database | SQL Server 2019, compatibility level 150 | Requirement. |
 | Hosting | Azure App Service | Requirement. |
+| Local running | Windows 10 and 11. Development uses the local SQL Server; production is the container `sql2025-51433` | Requirement. A container for the web app is *assumed*. |
 | Brands | Day of Data and SQL Saturday first, in one app and one database | Requirement. |
 | Registration | Built-in registration sits beside Zeffy and Eventbrite | Requirement. Each event picks one *(assumed)*. |
 | First release | Show events; registration links out or embeds Zeffy *(assumed)* | Built-in registration follows in phase 3. |
@@ -224,7 +225,24 @@ Database rules:
 
 Organizer sign-in, event editing, attendee export and badge check-in come after this.
 
-## 6. Azure and delivery
+## 6. Local running, Azure and delivery
+
+### Run locally (Windows 10 and 11)
+
+| | Development | Production |
+| --- | --- | --- |
+| Database | `EventRegistration` on the local SQL Server, `localhost` | `EventRegistration` in the container `sql2025-51433`, `localhost,51433` |
+| Web app | `dotnet run` | Container built from `WebApp/Dockerfile` (.NET 10) *(assumed)*, `http://localhost:8080` |
+| Sign-in | Windows authentication | SQL login `EventWebApp` |
+| Sample data | Yes | Never |
+
+- **Production server:** from the web container it is `host.docker.internal,51433`. Despite its name, `sql2025-51433` runs the SQL Server 2019 image.
+- **Password:** kept outside git, in a `.env` file that git ignores. The repository is public.
+- **Versions differ:** development is SQL Server 2025 at compatibility level 170, and production is 2019. Code analysis flags newer T-SQL. Test each release against a 2019 database before production.
+- **Testing the container against development:** Linux containers can't use Windows authentication here, so this needs a SQL login on the local server. None exists yet.
+- **Brands:** `localhost` is not a brand host name, so a development setting picks the brand.
+
+### Azure and delivery
 
 - **Test deployments:** run Flyway deployments on this machine first, against a separate test database, before any Azure environment.
 - **Database host:** to be decided after local testing. Azure SQL Database is not SQL Server 2019. To run 2019 in Azure, use SQL Server on an Azure VM and connect App Service through virtual network integration. If 2019 is only a compatibility target, Azure SQL Database at level 150 is simpler to run.
@@ -238,7 +256,7 @@ Organizer sign-in, event editing, attendee export and badge check-in come after 
 
 | Phase | Work | Done when |
 | --- | --- | --- |
-| 0. Foundation | Shadow and test databases, Flyway baseline, solution skeleton, pull request pipeline | Flyway deploys to an empty test database on this machine; app starts |
+| 0. Foundation | Shadow and test databases, Flyway baseline, solution skeleton, web app container, pull request pipeline | Flyway deploys to an empty test database on this machine; the app runs with `dotnet run` against development, and in a container on Windows 10 and 11 |
 | 1. Show events | Apply the schema model, sample data, home and past pages, Poster layout | Jacksonville page shows the right sections before and after its date; brands stay separate |
 | 2. Finish pages | Sessionize, Side rail, Tabs, RSS, Azure deployment | All three layouts work live on desktop and phone |
 | 3. Registration | `Users`, `Registration`, sign-up, email verification, waitlist, retention job | Concurrent sign-ups never exceed capacity; data past 3 years is removed |
