@@ -1,0 +1,95 @@
+name: Database
+
+# This repository is public and these jobs run on a self-hosted runner,
+# so never add a pull_request trigger here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Database/DatabaseCode/**'
+      - '.github/workflows/database.yml'
+      - '.github/scripts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-deploy
+  cancel-in-progress: false
+
+env:
+  FLYWAY_CMD: ${{ vars.FLYWAY_CMD }}
+  FLYWAY_EMAIL: ${{ secrets.FLYWAY_EMAIL }}
+  FLYWAY_TOKEN: ${{ secrets.FLYWAY_TOKEN }}
+
+defaults:
+  run:
+    shell: powershell
+
+jobs:
+  test:
+    name: Check and deploy to test
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, windows, flyway]
+    environment: test
+    env:
+      BUILD_JDBC_URL: ${{ vars.BUILD_JDBC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code analysis and change report
+        run: .github/scripts/Invoke-Flyway.ps1 -Stage TestCheck -ReportDir "${{ runner.temp }}/reports"
+
+      - name: Deploy to test
+        run: .github/scripts/Invoke-Flyway.ps1 -Stage TestDeploy -ReportDir "${{ runner.temp }}/reports"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: ${{ runner.temp }}/reports
+
+  prod-drift:
+    name: Production drift report
+    needs: test
+    runs-on: [self-hosted, windows, flyway]
+    env:
+      PROD_JDBC_URL: ${{ vars.PROD_JDBC_URL }}
+      PROD_USER: ${{ secrets.PROD_USER }}
+      PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Drift report
+        run: .github/scripts/Invoke-Flyway.ps1 -Stage ProdDrift -ReportDir "${{ runner.temp }}/drift"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-drift-report
+          path: ${{ runner.temp }}/drift
+
+  prod:
+    name: Deploy to production
+    needs: prod-drift
+    runs-on: [self-hosted, windows, flyway]
+    environment: production # add required reviewers to this environment
+    env:
+      PROD_JDBC_URL: ${{ vars.PROD_JDBC_URL }}
+      PROD_USER: ${{ secrets.PROD_USER }}
+      PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Drift check and deploy
+        run: .github/scripts/Invoke-Flyway.ps1 -Stage ProdDeploy -ReportDir "${{ runner.temp }}/prod"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-reports
+          path: ${{ runner.temp }}/prod
