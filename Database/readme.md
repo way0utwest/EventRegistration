@@ -32,3 +32,7 @@ From `DatabaseCode`:
     flyway check -code -environment=shadow
 
 That checks pending migrations only. Add `-check.scope=all` to check every script. The custom rules do not look inside `EXEC('...')` or `sp_executesql` strings.
+
+## Deployment pipeline
+
+GitHub Actions deploys to test and then production. See [pipeline.md](pipeline.md).
