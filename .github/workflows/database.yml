@@ -54,7 +54,6 @@ jobs:
     needs: test
     runs-on: [self-hosted, windows, flyway]
     env:
-      PROD_JDBC_URL: ${{ vars.PROD_JDBC_URL }}
       PROD_USER: ${{ secrets.PROD_USER }}
       PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
     steps:
@@ -76,7 +75,6 @@ jobs:
     runs-on: [self-hosted, windows, flyway]
     environment: production # add required reviewers to this environment
     env:
-      PROD_JDBC_URL: ${{ vars.PROD_JDBC_URL }}
       PROD_USER: ${{ secrets.PROD_USER }}
       PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
     steps:

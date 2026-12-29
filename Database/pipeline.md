@@ -47,10 +47,7 @@ In **Settings > Secrets and variables > Actions**, at repository level (the drif
 | Name | Type | Value |
 | --- | --- | --- |
 | `FLYWAY_EMAIL`, `FLYWAY_TOKEN` | Secret | Flyway licence sign-in |
-| `PROD_JDBC_URL` | Variable | JDBC URL of the production database |
-| `PROD_USER`, `PROD_PASSWORD` | Secret | Only if production uses SQL sign-in |
+| `PROD_USER`, `PROD_PASSWORD` | Secret | SQL sign-in for production |
 | `FLYWAY_CMD` | Variable | Full path to `flyway.cmd`, such as `C:\Utilities\flyway13.0.0\flyway.cmd` |
 
-Variables are visible in the logs of a public repository. Make `PROD_JDBC_URL` a secret instead (and change `vars.` to `secrets.` in the workflow) if the server name should stay private.
-
-The test connection comes from `[environments.test]` in `DatabaseCode/flyway.toml`.
+The test and production URLs come from `[environments.test]` and `[environments.prod]` in `DatabaseCode/flyway.toml`.

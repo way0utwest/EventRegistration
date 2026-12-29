@@ -21,13 +21,11 @@ function Invoke-FlywayCommand([string]$Name, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "Flyway failed in step '$Name' (exit code $LASTEXITCODE)." }
 }
 
-# Connection settings that come from pipeline variables rather than flyway.toml.
-function Get-EnvironmentArgs([string]$Name, [string]$Url, [string]$User, [string]$Password) {
-    if (-not $Url) { throw "No JDBC URL is set for the '$Name' environment." }
-    $result = @("-environments.$Name.url=$Url")
-    if ($User) { $result += "-environments.$Name.user=$User" }
-    if ($Password) { $result += "-environments.$Name.password=$Password" }
-    $result
+# The production URL is in flyway.toml. Its sign-in comes from pipeline secrets.
+function Get-ProdCredentialArgs {
+    if (-not $env:PROD_USER -or -not $env:PROD_PASSWORD) { throw 'Set the PROD_USER and PROD_PASSWORD secrets.' }
+    "-environments.prod.user=$env:PROD_USER"
+    "-environments.prod.password=$env:PROD_PASSWORD"
 }
 
 function Get-DriftArgs {
@@ -45,11 +43,11 @@ switch ($Stage) {
         Invoke-FlywayCommand 'test-migrate' @('migrate', '-environment=test', '-migrate.saveSnapshot=true')
     }
     'ProdDrift' {
-        $prod = Get-EnvironmentArgs 'prod' $env:PROD_JDBC_URL $env:PROD_USER $env:PROD_PASSWORD
+        $prod = @(Get-ProdCredentialArgs)
         Invoke-FlywayCommand 'prod-drift' ((Get-DriftArgs) + $prod)
     }
     'ProdDeploy' {
-        $prod = Get-EnvironmentArgs 'prod' $env:PROD_JDBC_URL $env:PROD_USER $env:PROD_PASSWORD
+        $prod = @(Get-ProdCredentialArgs)
         # Check again: production may have changed while waiting for approval.
         Invoke-FlywayCommand 'prod-drift-predeploy' ((Get-DriftArgs) + $prod)
         # The saved snapshot is what the next drift check compares against.
