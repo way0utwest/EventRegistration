@@ -12,10 +12,12 @@ Items marked *assumed* are defaults to confirm or change.
 | --- | --- | --- |
 | Runtime | .NET 10 (LTS) | Supported to November 14, 2028. .NET 11 ends the same day, so it gains no support time. |
 | UI | ASP.NET Core Razor Pages *(assumed)* | Mostly read-only pages. Server rendering suits search and sharing. |
-| Data access | Dapper and stored procedures *(assumed)* | SQL stays in the Flyway project. |
+| Data access | Data API builder (DAB) over the `web` stored procedures. The app calls its REST endpoints with `HttpClient` | The app holds no database login. SQL stays in the Flyway project. |
+| Data API builder | Runs as a container from Microsoft's image, version pinned, config in `DataApi/dab-config.json` | Requirement. |
 | Schema changes | Edit the schema model, then Flyway updates dev and generates the migrations | No hand-written migration scripts. The app never changes the schema. |
 | Database | SQL Server 2019, compatibility level 150 | Requirement. |
 | Hosting | Azure App Service | Requirement. |
+| Local running | Windows 10 and 11. Development uses the local SQL Server; production is the container `sql2025-51433` | Requirement. A container for the web app is *assumed*; DAB runs in a container in production. |
 | Brands | Day of Data and SQL Saturday first, in one app and one database | Requirement. |
 | Registration | Built-in registration sits beside Zeffy and Eventbrite | Requirement. Each event picks one *(assumed)*. |
 | First release | Show events; registration links out or embeds Zeffy *(assumed)* | Built-in registration follows in phase 3. |
@@ -35,13 +37,15 @@ Items marked *assumed* are defaults to confirm or change.
 ### Next
 
 1. Commit the schema model and migration together.
-2. Add sample data and create the web solution.
+2. Change `web.GetEventBySlug` to return one result set (see Data API builder below).
+3. Add sample data, the DAB config and the web solution.
 
 ### Open items
 
 - `Brands` static data has placeholders: both brands use `admin@sqlsaturday.com`, and the SQL Saturday privacy and code of conduct URLs are guesses. Confirm before anything goes public.
 - The page plan lists a Volunteers section, but no table or setting holds its link or text. If it is a link, add a column such as `VolunteerUrl` to `EventPageSettings`.
 - Create the `callbacks` folder or remove the reference in `flyway.toml`.
+- `.gitignore` does not yet list `.env`. Add it before any password file exists.
 
 ### Still to fix (phase 3)
 
@@ -111,7 +115,33 @@ Phase 3 adds `Users`, `Registration` and the retention procedure. Keep sample da
 | `web.GetEventBySlug @BrandID, @Slug` | Published or cancelled event: event with settings and venue, then links, organizers, pre-cons, pre-con speakers, sponsor levels, sponsors, tags |
 | `web.GetExternalEvents @BrandID, @AsOfDate` | Other events |
 
-The app's database role gets `EXECUTE` on the `web` schema and no direct table access.
+The `web_app` role gets `EXECUTE` on the `web` schema and no direct table access. DAB's login is its only member; the web app has no login at all.
+
+### Data API builder
+
+DAB publishes each `web` procedure as a REST endpoint. The web app calls DAB, and DAB is the only thing that signs in to SQL Server.
+
+```text
+Browser -> Web app (8080) -> DAB (5000, REST) -> SQL Server
+```
+
+Config, in `DataApi/dab-config.json`:
+
+- **Data source:** `mssql`, connection string read with `@env('DAB_CONNSTRING')`, so no secret sits in the file.
+- **Entities:** one per procedure, `source.type` `stored-procedure`, REST method `GET` only, parameters in the query string. For example, `GET /api/EventBySlug?BrandID=1&Slug=2027-05-15-dayofdata1168`.
+- **No tables or views** are exposed, so DAB cannot read around the procedures.
+- **Permissions:** role `anonymous`, action `execute`, read procedures only. DAB is reachable only from the web app, never from the internet (see section 6).
+- **GraphQL:** off *(assumed)*. REST is enough for fixed procedures.
+- **Host mode:** `development` locally, which turns on Swagger at `/swagger`; `production` everywhere else.
+- **CORS:** none. Only the server calls DAB, not the browser.
+
+Changes the procedures need:
+
+- **One result set each.** DAB returns only the first result set, and `web.GetEventBySlug` returns nine. Change it to return one row with the event, settings and venue, plus a JSON column for each child list (`FOR JSON PATH`, which SQL Server 2019 supports). The page still needs one call. Splitting it into nine procedures also works but costs nine calls.
+- **Describable results.** DAB reads each procedure's columns with `sys.dm_exec_describe_first_result_set`. Avoid temp tables and dynamic SQL in `web` procedures. Code analysis could enforce this.
+- **Dates:** pass `AsOfDate` as `yyyy-MM-dd`.
+
+Writes in phase 3 (`internal` registration) also go through DAB, as `POST` on separate procedures, with a role that needs a token. Decide how the web app proves itself to DAB before phase 3: an Entra ID token in Azure, or a shared network with no public route locally.
 
 ## 4. Web app plan
 
@@ -123,10 +153,14 @@ WebApp/
   src/EventRegistration.Web/
     Pages/            Index, Past, Events/Details, Error
     Pages/Shared/     _Layout, Layouts/ (_Poster, _Rail, _Tabs), Sections/ (one partial each)
-    Data/             IEventRepository, EventRepository
+    Data/             IEventRepository, EventRepository (typed HttpClient for DAB)
     Services/         SessionizeClient, EventVisibility, MarkdownRenderer, BrandResolver
     wwwroot/          css, js, img
   tests/EventRegistration.Tests/
+DataApi/
+  dab-config.json
+  Dockerfile          FROM the DAB image, pinned, copies dab-config.json
+compose.yaml          web and dab services for production on this machine
 ```
 
 ### Pages
@@ -137,7 +171,7 @@ WebApp/
 | `/past` | Completed events |
 | `/events/{slug}` | Event page, such as `/events/2027-05-15-dayofdata1168` |
 | `/feed.xml` | RSS |
-| `/health` | App and database check |
+| `/health` | App, DAB and database check |
 
 ### Brands
 
@@ -224,23 +258,47 @@ Database rules:
 
 Organizer sign-in, event editing, attendee export and badge check-in come after this.
 
-## 6. Azure and delivery
+## 6. Local running, Azure and delivery
+
+### Run locally (Windows 10 and 11)
+
+| | Development | Production |
+| --- | --- | --- |
+| Database | `EventRegistration` on the local SQL Server, `localhost` | `EventRegistration` in the container `sql2025-51433`, `localhost,51433` |
+| Web app | `dotnet run` | Container built from `WebApp/Dockerfile` (.NET 10) *(assumed)*, `http://localhost:8080` |
+| Data API builder | `dab start` from the DAB command-line tool, `http://localhost:5000` *(assumed)* | Container built from `DataApi/Dockerfile`, reachable only from the web container |
+| DAB sign-in to SQL Server | Windows authentication | SQL login `EventDataApi`, member of `web_app` |
+| Web app sign-in to SQL Server | None | None |
+| Sample data | Yes | Never |
+
+- **Compose:** `compose.yaml` starts `dab` and `web` on one Docker network. Only `web` publishes a port. The web app reads `DataApi__BaseUrl=http://dab:5000/api`, and DAB reads `DAB_CONNSTRING` from `.env`.
+- **Development DAB:** the command-line tool runs on Windows, so it can use Windows authentication, which a Linux container can't. Run it with the same `dab-config.json`. The DAB container can only point at development once a SQL login exists there.
+- **Production server:** from the DAB container it is `host.docker.internal,51433`. Despite its name, `sql2025-51433` runs the SQL Server 2019 image.
+- **Password:** DAB's password is the only one. It is kept outside git, in a `.env` file that git ignores. The repository is public.
+- **Version:** pin the DAB image tag and test before upgrading, because config options change between releases.
+- **Versions differ:** development is SQL Server 2025 at compatibility level 170, and production is 2019. Code analysis flags newer T-SQL. Test each release against a 2019 database before production.
+- **Testing the containers against development:** needs a SQL login on the local server. None exists yet.
+- **Brands:** `localhost` is not a brand host name, so a development setting picks the brand.
+
+### Azure and delivery
 
 - **Test deployments:** run Flyway deployments on this machine first, against a separate test database, before any Azure environment.
 - **Database host:** to be decided after local testing. Azure SQL Database is not SQL Server 2019. To run 2019 in Azure, use SQL Server on an Azure VM and connect App Service through virtual network integration. If 2019 is only a compatibility target, Azure SQL Database at level 150 is simpler to run.
-- **Secrets:** Key Vault, read with the app's managed identity. SQL Server 2019 does not support Microsoft Entra sign-in, so it needs a SQL login. Azure SQL Database can use the managed identity directly.
+- **Data API builder:** deploy the same image to Azure Container Apps with internal ingress only, on the virtual network App Service already joins *(assumed)*. App Service can also run it as a second container, but Container Apps keeps it off the internet more simply.
+- **Secrets:** Key Vault, read with DAB's managed identity. SQL Server 2019 does not support Microsoft Entra sign-in, so DAB needs a SQL login. Azure SQL Database can use the managed identity directly. The web app needs no database secret.
 - **Monitoring:** Application Insights and an alert on `/health`.
 - **Pull request pipeline:** build, unit tests, code analysis, then run the generated migrations on an empty database.
-- **Release pipeline:** Flyway check and approval, migrate, deploy to a staging slot, smoke test, swap.
+- **Release pipeline:** Flyway check and approval, migrate, deploy DAB, deploy the web app to a staging slot, smoke test, swap.
+- **DAB config:** build the DAB image in the pull request pipeline and start it against the build database, so a renamed procedure or parameter fails there, not in production.
 - **Migrations:** keep them compatible with the previous app version, because swapping back does not undo a schema change.
 
 ## 7. Phases
 
 | Phase | Work | Done when |
 | --- | --- | --- |
-| 0. Foundation | Shadow and test databases, Flyway baseline, solution skeleton, pull request pipeline | Flyway deploys to an empty test database on this machine; app starts |
+| 0. Foundation | Shadow and test databases, Flyway baseline, solution skeleton, DAB config, web app and DAB containers, pull request pipeline | Flyway deploys to an empty test database on this machine; the app runs with `dotnet run` and `dab start` against development, and with `docker compose up` on Windows 10 and 11 |
 | 1. Show events | Apply the schema model, sample data, home and past pages, Poster layout | Jacksonville page shows the right sections before and after its date; brands stay separate |
-| 2. Finish pages | Sessionize, Side rail, Tabs, RSS, Azure deployment | All three layouts work live on desktop and phone |
+| 2. Finish pages | Sessionize, Side rail, Tabs, RSS, Azure deployment of the web app and DAB | All three layouts work live on desktop and phone |
 | 3. Registration | `Users`, `Registration`, sign-up, email verification, waitlist, retention job | Concurrent sign-ups never exceed capacity; data past 3 years is removed |
 | 4. Organizer tools | Sign-in, event editor, export, check-in | An organizer can run an event without a developer |
 
