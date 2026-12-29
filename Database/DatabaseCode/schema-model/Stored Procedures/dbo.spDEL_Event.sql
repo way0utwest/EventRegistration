@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_Event]
+    @EventID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Events]
+    WHERE [ID] = @EventID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

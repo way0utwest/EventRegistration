@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_EventLink]
+    @EventLinkID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[EventLinks]
+    WHERE [ID] = @EventLinkID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

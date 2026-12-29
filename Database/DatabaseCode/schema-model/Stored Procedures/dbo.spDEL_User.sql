@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_User]
+    @UserID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Users]
+    WHERE [ID] = @UserID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO

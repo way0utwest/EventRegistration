@@ -2,6 +2,10 @@ databaseType = "SqlServer"
 id = "55955b3a-d166-4ed2-85eb-85acbab8c16a"
 name = "EventRegistrationDB"
 
+[environments.test]
+url = "jdbc:sqlserver://Aristotle;instanceName=SQL2022;databaseName=EventRegistration;encrypt=mandatory;integratedSecurity=true;trustServerCertificate=true"
+displayName = "Test database"
+
 [flyway]
 callbackLocations = [ "filesystem:callbacks" ]
 defaultSchema = "dbo"
@@ -11,6 +15,10 @@ mixed = true
 outOfOrder = true
 schemaModelLocation = "schema-model"
 validateMigrationNaming = true
+
+[flyway.check]
+sqlfluffCustomRulesPath = "codeanalysis/FlywayRules"
+rulesConfig = "sqlfluff.cfg"
 
 [flyway.sqlserver.clean]
 mode = "all"
@@ -113,3 +121,11 @@ reseedIdentityColumns = false
 skipIntegrityChecksForForeignKeys = false
 transportClrDataTypesAsBinary = false
 useExistenceChecks = false
+
+[[redgateCompare.staticDataTables]]
+schema = "dbo"
+table = "Brands"
+
+[[redgateCompare.staticDataTables]]
+schema = "dbo"
+table = "Status"

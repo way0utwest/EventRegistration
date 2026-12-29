@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "flyway": {
+      "type": "stdio",
+      "command": "c:\\Utilities\\Flyway13.0.0\\flyway.cmd",
+      "args": [
+        "mcp",
+        "-mcp.toolsets=develop_state",
+        "-mcp.maxLogs=100"
+      ]
+    }
+  }
+}

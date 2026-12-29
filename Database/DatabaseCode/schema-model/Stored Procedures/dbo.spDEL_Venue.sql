@@ -1,0 +1,16 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [dbo].[spDEL_Venue]
+    @VenueID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Venues]
+    WHERE [ID] = @VenueID;
+
+    SELECT @@ROWCOUNT AS RowsAffected;
+END;
+GO
