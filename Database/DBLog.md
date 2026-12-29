@@ -2,6 +2,14 @@
 
 Newest entries first.
 
+## 2026-12-29: Sample events script
+
+Added `DevScripts/02-SeedEvents.sql`: three past events from the sqlsaturday.com past events list, under the SQL Saturday brand. It adds venues, events, page settings, a website link and tags for each. It is a dev script, not a migration, and is safe to run again.
+
+- #1165 Lima (19 Dec 2026), #1162 Houston (5 Dec 2026), #1155 Seattle (13 Nov 2026).
+- Times (08:00 to 17:00) and the Lima currency (PEN) are assumed. Each event uses a different layout.
+- Tested twice on `EventRegistration_Shadow`. `web.GetPastEvents` returns all three. Not yet run on development.
+
 ## 2026-12-29: SQL Server 2019 code analysis rules
 
 Added the SS22 and SS25 SQLFluff packs from [FlywayCodeAnalysis](https://github.com/way0utwest/FlywayCodeAnalysis) to `DatabaseCode/codeanalysis`, plus `sqlfluff.cfg` and `[flyway.check]` settings. No database changes.
