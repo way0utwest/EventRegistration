@@ -33,8 +33,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, flyway]
     environment: test
-    env:
-      BUILD_JDBC_URL: ${{ vars.BUILD_JDBC_URL }}
     steps:
       - uses: actions/checkout@v4
 
