@@ -17,8 +17,17 @@ $ReportDir = (Resolve-Path $ReportDir).Path
 
 function Invoke-FlywayCommand([string]$Name, [string[]]$Arguments) {
     $Arguments += "-reportFilename=$(Join-Path $ReportDir $Name)"
-    & $flyway @Arguments "-workingDirectory=$project"
-    if ($LASTEXITCODE -ne 0) { throw "Flyway failed in step '$Name' (exit code $LASTEXITCODE)." }
+    # Some flyway.toml paths, such as check.sqlfluffCustomRulesPath, resolve from
+    # the current folder, not -workingDirectory, so run Flyway from the project.
+    Push-Location $project
+    try {
+        & $flyway @Arguments "-workingDirectory=$project"
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+    if ($exitCode -ne 0) { throw "Flyway failed in step '$Name' (exit code $exitCode)." }
 }
 
 # The production URL is in flyway.toml. Its sign-in comes from pipeline secrets.
