@@ -2,6 +2,12 @@ databaseType = "SqlServer"
 id = "55955b3a-d166-4ed2-85eb-85acbab8c16a"
 name = "EventRegistrationDB"
 
+# Scratch database for change reports. Flyway wipes it on every run.
+[environments.build]
+url = "jdbc:sqlserver://localhost;databaseName=EventRegistration_Build;encrypt=mandatory;integratedSecurity=true;trustServerCertificate=true"
+displayName = "Build database"
+provisioner = "clean"
+
 [environments.test]
 url = "jdbc:sqlserver://Aristotle;instanceName=SQL2022;databaseName=EventRegistration;encrypt=mandatory;integratedSecurity=true;trustServerCertificate=true"
 displayName = "Test database"

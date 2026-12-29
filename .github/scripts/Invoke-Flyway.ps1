@@ -37,11 +37,9 @@ function Get-DriftArgs {
 
 switch ($Stage) {
     'TestCheck' {
-        # The build database is wiped on every run.
-        $build = @(Get-EnvironmentArgs 'build' $env:BUILD_JDBC_URL)
-        $build += '-environments.build.provisioner=clean'
-        Invoke-FlywayCommand 'test-code-and-changes' (@('check', '-code', '-changes', '-environment=test',
-                '-check.buildEnvironment=build', '-check.code.failOnError=true') + $build)
+        # The build environment in flyway.toml is wiped on every run.
+        Invoke-FlywayCommand 'test-code-and-changes' @('check', '-code', '-changes', '-environment=test',
+            '-check.buildEnvironment=build', '-check.code.failOnError=true')
     }
     'TestDeploy' {
         Invoke-FlywayCommand 'test-migrate' @('migrate', '-environment=test', '-migrate.saveSnapshot=true')

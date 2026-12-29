@@ -27,7 +27,7 @@ In **Settings > Actions > Runners**, add a Windows runner with the extra label `
 
 ### 3. Create the build database
 
-The change report builds the migrations in a scratch database, which is **wiped on every run**:
+The change report builds the migrations in a scratch database on the runner's default instance (`[environments.build]` in `DatabaseCode/flyway.toml`), which is **wiped on every run**:
 
 ```sql
 CREATE DATABASE EventRegistration_Build;
@@ -47,7 +47,6 @@ In **Settings > Secrets and variables > Actions**, at repository level (the drif
 | Name | Type | Value |
 | --- | --- | --- |
 | `FLYWAY_EMAIL`, `FLYWAY_TOKEN` | Secret | Flyway licence sign-in |
-| `BUILD_JDBC_URL` | Variable | `jdbc:sqlserver://localhost;databaseName=EventRegistration_Build;encrypt=mandatory;integratedSecurity=true;trustServerCertificate=true` |
 | `PROD_JDBC_URL` | Variable | JDBC URL of the production database |
 | `PROD_USER`, `PROD_PASSWORD` | Secret | Only if production uses SQL sign-in |
 | `FLYWAY_CMD` | Variable | Full path to `flyway.cmd`, such as `C:\Utilities\flyway13.0.0\flyway.cmd` |
