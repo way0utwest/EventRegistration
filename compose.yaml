@@ -1,0 +1,32 @@
+# Production on this machine: the web app and Data API builder (DAB) in containers,
+# against the production database in the sql2025-51433 container.
+#
+#   copy .env.example .env      (then set the password; .env is never committed)
+#   docker compose up --build
+#
+# Only the web app publishes a port. DAB is reachable only on this compose network.
+name: eventregistration
+
+services:
+  dab:
+    build: ./DataApi
+    environment:
+      DAB_CONNSTRING: "Server=host.docker.internal,51433;Database=EventRegistration;User Id=EventDataApi;Password=${DAB_SQL_PASSWORD:?Set DAB_SQL_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;Application Name=EventRegistration-DAB"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./WebApp
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DataApi__BaseUrl: "http://dab:5000/api/"
+      # localhost is not a brand host name, so pick the brand here until real host names point at this machine.
+      Brands__DefaultHostName: "${DEFAULT_BRAND_HOST:-sqlsaturday.com}"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - dab
+    restart: unless-stopped

@@ -2,7 +2,7 @@
 
 A .NET web app on SQL Server that lists community data events for several brands, shows a page for each one, and later takes registrations. The model is [dayofdata.org](https://dayofdata.org/), with [Day of Data Jacksonville 2027 (#1168)](https://dayofdata.org/2027-05-15-dayofdata1168/) as the sample event. Event pages follow the Poster, Side rail and Tabs layouts in [Jeff Taylor's post](https://www.jefftaylor.io/post/new-layouts-for-day-of-data).
 
-**Status:** the phase 1 schema was applied to the development database on 2026-12-24 (see `Database/DBLog.md`). The first migration has been generated and tested on the shadow database. The web app is not started.
+**Status:** the phase 1 schema was applied to the development database on 2026-12-24 (see `Database/DBLog.md`). The first migration has been generated and tested on the shadow database. The web app skeleton runs through Data API builder: home and past event pages, against development and in containers.
 
 ## 1. Decisions
 
@@ -30,7 +30,8 @@ Items marked *assumed* are defaults to confirm or change.
 - `Users` and `Registration` are unchanged until phase 3.
 - `migrations` holds one script, `V001`, for the whole schema. `flyway.toml` also points at `callbacks`, which does not exist.
 - `flyway.user.toml` defines `development` and `shadow`. Flyway wipes `EventRegistration_Shadow`, so keep nothing in it.
-- `WebApp` contains only a readme.
+- `WebApp` has the Razor Pages solution with home, past and health pages, and unit tests. `DataApi` has the DAB config for five read procedures; `web.GetEventBySlug` is left out until it returns one result set.
+- The SQL login `EventDataApi` does not exist yet on any server, so `docker compose up` has not run against production.
 - No sample events are loaded. `Database/DevScripts` has a script for brands only.
 - The database work is not committed.
 

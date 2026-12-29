@@ -1,0 +1,70 @@
+@{
+    var brand = Context.Items["Brand"] as Brand;
+    var primary = ColorContrast.Sanitize(brand?.ColorPrimary, "#12303B");
+    var secondary = ColorContrast.Sanitize(brand?.ColorSecondary, "#ED4D31");
+    var button = ColorContrast.Sanitize(brand?.ColorButton, "#F2B544");
+    var link = ColorContrast.Sanitize(brand?.ColorLink, "#2B5F8C");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]@(brand is null ? "" : $" | {brand.Name}")</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --color-primary: @primary;
+            --color-primary-text: @ColorContrast.TextFor(primary);
+            --color-secondary: @secondary;
+            --color-button: @button;
+            --color-button-text: @ColorContrast.TextFor(button);
+            --color-link: @link;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/">
+                @if (!string.IsNullOrEmpty(brand?.LogoUrl))
+                {
+                    <img src="@brand.LogoUrl" alt="" width="40" height="40" />
+                }
+                <span>@(brand?.Name ?? "Events")</span>
+            </a>
+            @if (brand is not null)
+            {
+                <nav aria-label="Main">
+                    <a href="/">Upcoming</a>
+                    <a href="/past">Past events</a>
+                </nav>
+            }
+        </div>
+    </header>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            @if (brand is not null)
+            {
+                @if (!string.IsNullOrEmpty(brand.CodeOfConductUrl))
+                {
+                    <a href="@brand.CodeOfConductUrl">Code of conduct</a>
+                }
+                @if (!string.IsNullOrEmpty(brand.PrivacyUrl))
+                {
+                    <a href="@brand.PrivacyUrl">Privacy</a>
+                }
+                @if (!string.IsNullOrEmpty(brand.ContactEmail))
+                {
+                    <a href="mailto:@brand.ContactEmail">Contact</a>
+                }
+            }
+        </div>
+    </footer>
+</body>
+</html>
