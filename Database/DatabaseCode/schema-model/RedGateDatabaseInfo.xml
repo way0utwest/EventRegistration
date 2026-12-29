@@ -65,6 +65,9 @@
     <DataWriteAllFilesInOneDirectory>True</DataWriteAllFilesInOneDirectory>
   </WriteToFileOptions>
   <DataFileSet>
-    <Count>0</Count>
+    <Count>3</Count>
+    <DataFile>dbo.Brands_Data.sql</DataFile>
+    <DataFile>dbo.Status_Data.sql</DataFile>
+    <DataFile>dbo.tblUserLinkType_Data.sql</DataFile>
   </DataFileSet>
 </DatabaseInformation>
