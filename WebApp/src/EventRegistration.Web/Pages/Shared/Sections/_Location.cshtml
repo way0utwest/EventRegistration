@@ -1,0 +1,43 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+}
+<section id="location" class="event-section">
+    <h2>Location</h2>
+    @if (e.IsVirtual)
+    {
+        <p>This is a virtual event. Joining details go to registered attendees.</p>
+    }
+    else
+    {
+        <address>
+            @if (!string.IsNullOrWhiteSpace(e.VenueName))
+            {
+                <strong>@e.VenueName</strong><br />
+            }
+            @foreach (var line in Model.Detail.AddressLines)
+            {
+                @line<br />
+            }
+        </address>
+        @if (SafeUrl.Web(e.MapUrl) is { } map)
+        {
+            <p><a href="@map" rel="noopener">Open in maps</a></p>
+        }
+        @if (SafeUrl.MapEmbed(e.MapEmbedUrl) is { } embed)
+        {
+            <iframe class="map-embed" title="Map of @e.VenueName" src="@embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        }
+        @if (!string.IsNullOrWhiteSpace(e.ParkingNotes))
+        {
+            <h3>Parking</h3>
+            <p>@e.ParkingNotes</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(e.HotelNotes))
+        {
+            <h3>Hotels</h3>
+            <p>@e.HotelNotes</p>
+        }
+    }
+</section>

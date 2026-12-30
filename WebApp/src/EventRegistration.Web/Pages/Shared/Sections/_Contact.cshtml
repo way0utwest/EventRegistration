@@ -1,0 +1,32 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+<section id="contact" class="event-section">
+    <h2>Contact</h2>
+    @if (Model.Detail.Organizers.Count > 0)
+    {
+        <ul class="organizers">
+            @foreach (var o in Model.Detail.Organizers)
+            {
+                <li>
+                    <strong>@o.Name</strong>
+                    @if (SafeUrl.XProfile(o.XHandle) is { } x)
+                    {
+                        <a href="@x" rel="noopener">@@@o.XHandle!.TrimStart('@')</a>
+                    }
+                    @if (SafeUrl.Web(o.LinkedInUrl) is { } linkedIn)
+                    {
+                        <a href="@linkedIn" rel="noopener">LinkedIn</a>
+                    }
+                    @if (SafeUrl.Web(o.WebsiteUrl) is { } site)
+                    {
+                        <a href="@site" rel="noopener">Website</a>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Brand.ContactEmail))
+    {
+        <p>Questions? Email <a href="mailto:@Model.Brand.ContactEmail">@Model.Brand.ContactEmail</a>.</p>
+    }
+</section>

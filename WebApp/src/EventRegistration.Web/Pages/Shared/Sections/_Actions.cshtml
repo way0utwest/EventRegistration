@@ -1,0 +1,24 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+    var vis = Model.Visibility;
+}
+<div class="actions">
+    @if (vis.ShowRegister)
+    {
+        <a class="button" href="@(vis.ZeffyEmbedUrl is null ? SafeUrl.Web(e.RegistrationUrl) : "#register")">Register now</a>
+    }
+    @if (vis.ShowCallForSpeakers)
+    {
+        <a class="button button-secondary" href="@SafeUrl.Web(e.CallForSpeakersUrl)">Call for speakers</a>
+    }
+    @if (vis.ShowSchedule)
+    {
+        <a class="button button-secondary" href="@SafeUrl.Web(e.SessionizeScheduleUrl)">View schedule</a>
+    }
+    @if (vis.ShowBecomeSponsor)
+    {
+        <a class="button button-secondary" href="@SafeUrl.Web(e.SponsorPaymentUrl)">Become a sponsor</a>
+    }
+</div>

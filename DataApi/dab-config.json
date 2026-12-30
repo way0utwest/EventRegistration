@@ -33,6 +33,7 @@
       "mode": "production"
     }
   },
+  "autoentities": {},
   "entities": {
     "BrandByHostName": {
       "source": {
@@ -40,7 +41,12 @@
         "type": "stored-procedure"
       },
       "graphql": {
-        "enabled": false
+        "enabled": false,
+        "operation": "mutation",
+        "type": {
+          "singular": "BrandByHostName",
+          "plural": "BrandByHostNames"
+        }
       },
       "rest": {
         "enabled": true,
@@ -66,7 +72,12 @@
         "type": "stored-procedure"
       },
       "graphql": {
-        "enabled": false
+        "enabled": false,
+        "operation": "mutation",
+        "type": {
+          "singular": "UpcomingEvents",
+          "plural": "UpcomingEvents"
+        }
       },
       "rest": {
         "enabled": true,
@@ -92,7 +103,12 @@
         "type": "stored-procedure"
       },
       "graphql": {
-        "enabled": false
+        "enabled": false,
+        "operation": "mutation",
+        "type": {
+          "singular": "ReservedEvents",
+          "plural": "ReservedEvents"
+        }
       },
       "rest": {
         "enabled": true,
@@ -118,7 +134,12 @@
         "type": "stored-procedure"
       },
       "graphql": {
-        "enabled": false
+        "enabled": false,
+        "operation": "mutation",
+        "type": {
+          "singular": "PastEvents",
+          "plural": "PastEvents"
+        }
       },
       "rest": {
         "enabled": true,
@@ -144,11 +165,42 @@
         "type": "stored-procedure"
       },
       "graphql": {
-        "enabled": false
+        "enabled": false,
+        "operation": "mutation",
+        "type": {
+          "singular": "ExternalEvents",
+          "plural": "ExternalEvents"
+        }
       },
       "rest": {
         "enabled": true,
         "path": "external-events",
+        "methods": [
+          "get"
+        ]
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "execute"
+            }
+          ]
+        }
+      ]
+    },
+    "EventBySlug": {
+      "source": {
+        "object": "web.GetEventBySlug",
+        "type": "stored-procedure"
+      },
+      "graphql": {
+        "enabled": false
+      },
+      "rest": {
+        "enabled": true,
+        "path": "event-by-slug",
         "methods": [
           "get"
         ]

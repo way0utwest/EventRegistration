@@ -2,6 +2,23 @@
 
 Newest entries first.
 
+## 2026-12-30: web.GetEventBySlug returns one result set
+
+Changed `web.GetEventBySlug` in the schema model and in development. Data API builder returns only the first result set, so the procedure now returns one row: the event, page settings and venue, plus `LinksJson`, `OrganizersJson`, `PreconsJson` (with speakers), `SponsorLevelsJson` (with sponsors) and `TagsJson`, built with `FOR JSON PATH`. A JSON column is NULL when its list is empty. Parameters and permissions are unchanged.
+
+- Applied to development with `sqlcmd` as an `ALTER PROCEDURE` from the schema model file. The Flyway MCP server returned a licensing error, so it was not used.
+- No migration yet. Generate it in Flyway Desktop and test it on the shadow database.
+- Checked through DAB: one row for #1167 under SQL Saturday, none for the same slug under Day of Data.
+
+## 2026-12-30: Upcoming sample events script
+
+Added `DevScripts/03-SeedUpcomingEvents.sql`: two upcoming events from the sqlsaturday.com event pages, under the SQL Saturday brand. It adds venues, events, page settings, links, organizers, sponsor levels, one sponsor and tags. It is a dev script, not a migration, and is safe to run again.
+
+- #1167 Atlanta (13 Mar 2027, poster layout) and #1166 Richmond (20 Mar 2027, rail layout).
+- Registration is "coming soon" on both pages, so neither has a registration link. Both have a call for speakers.
+- Times (08:00 to 17:00), time zones and the Atlanta sponsor's name are assumed. Organizer emails are left out.
+- Run twice on development, where the events got IDs 5 and 6. `web.GetUpcomingEvents` returns both.
+
 ## 2026-12-29: V002 migration for the user links tables
 
 Compared development with the schema model through the Flyway MCP server: no differences, so the model needed no update. Generated `DatabaseCode/migrations/V002_20261229124009__user_links.sql` with the Flyway command line (`diff` from the schema model to the migrations, built on shadow, then `generate`). Flyway named it `V002.`; it was renamed to `V002_` to match `V001`.

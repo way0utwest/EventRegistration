@@ -11,6 +11,7 @@ public sealed class EventRepository(DataApiClient api) : IEventRepository
     internal const string ReservedEventsPath = "reserved-events";
     internal const string PastEventsPath = "past-events";
     internal const string ExternalEventsPath = "external-events";
+    internal const string EventBySlugPath = "event-by-slug";
 
     public async Task<Brand?> GetBrandByHostNameAsync(string hostName, CancellationToken cancellationToken = default)
     {
@@ -33,6 +34,15 @@ public sealed class EventRepository(DataApiClient api) : IEventRepository
                 new("PageSize", pageSize.ToString(CultureInfo.InvariantCulture)),
             ],
             cancellationToken);
+
+    public async Task<EventDetail?> GetEventBySlugAsync(int brandId, string slug, CancellationToken cancellationToken = default)
+    {
+        var rows = await api.ExecuteAsync<EventDetailRow>(
+            EventBySlugPath,
+            [new("BrandID", brandId.ToString(CultureInfo.InvariantCulture)), new("Slug", slug)],
+            cancellationToken);
+        return rows.Count > 0 ? EventDetail.Parse(rows[0]) : null;
+    }
 
     public Task<IReadOnlyList<ExternalEvent>> GetExternalEventsAsync(int brandId, DateOnly asOfDate, CancellationToken cancellationToken = default) =>
         api.ExecuteAsync<ExternalEvent>(ExternalEventsPath, BrandAndDate(brandId, asOfDate), cancellationToken);

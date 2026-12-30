@@ -1,0 +1,15 @@
+@page "/events/{slug}"
+@model EventRegistration.Web.Pages.Events.DetailsModel
+@{
+    var v = Model.View;
+    var e = v.Event;
+    ViewData["Title"] = e.Title;
+    var primary = ColorContrast.Sanitize(e.ColorPrimary, "#12303B");
+    var button = ColorContrast.Sanitize(e.ColorButton, "#F2B544");
+}
+
+@* Every layout is one long page. Poster is the only shell so far; Side rail and Tabs come later. *@
+<div class="event-page layout-poster"
+     style="--color-primary: @primary; --color-primary-text: @ColorContrast.TextFor(primary); --color-secondary: @ColorContrast.Sanitize(e.ColorSecondary, "#ED4D31"); --color-button: @button; --color-button-text: @ColorContrast.TextFor(button); --color-link: @ColorContrast.Sanitize(e.ColorLink, "#2B5F8C");">
+    <partial name="Layouts/_Poster" model="v" />
+</div>

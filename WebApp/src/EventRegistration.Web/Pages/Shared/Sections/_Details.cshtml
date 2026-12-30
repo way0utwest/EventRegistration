@@ -1,0 +1,44 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+}
+<section id="details" class="event-section">
+    <h2>Details</h2>
+    @if (Model.Visibility.Phase is EventPhase.Cancelled)
+    {
+        <p class="notice">This event has been cancelled.</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(e.Description))
+    {
+        @* Plain text: each blank-line-separated block becomes a paragraph. *@
+        @foreach (var paragraph in e.Description.Split(["\r\n\r\n", "\n\n"], StringSplitOptions.RemoveEmptyEntries))
+        {
+            <p>@paragraph.Trim()</p>
+        }
+    }
+    @if (Model.Detail.Links.Count > 0)
+    {
+        <ul class="link-list">
+            @foreach (var link in Model.Detail.Links)
+            {
+                @if (SafeUrl.Web(link.Url) is { } url)
+                {
+                    <li><a href="@url" rel="noopener">@LinkLabel(link.LinkType, url)</a></li>
+                }
+            }
+        </ul>
+    }
+</section>
+
+@functions {
+    private static string LinkLabel(string type, string url) => type.ToLowerInvariant() switch
+    {
+        "x" or "twitter" => "X",
+        "linkedin" => "LinkedIn",
+        "meetup" => "Meetup",
+        "facebook" => "Facebook",
+        "youtube" => "YouTube",
+        _ => new Uri(url).Host.Replace("www.", ""),
+    };
+}

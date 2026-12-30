@@ -10,8 +10,7 @@
                 <span class="year">@e.StartDate.Year</span>
             </div>
             <div class="event-body">
-                @* Event pages come in a later change, once web.GetEventBySlug returns one result set. *@
-                <h3>@e.Title</h3>
+                <h3><a href="/events/@Uri.EscapeDataString(e.Slug)">@e.Title</a></h3>
                 <p class="meta">#@e.EventNumber · @e.Location</p>
             </div>
         </li>

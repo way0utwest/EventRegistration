@@ -1,0 +1,55 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+}
+<section id="precons" class="event-section">
+    <h2>Pre-cons</h2>
+    @foreach (var p in Model.Detail.Precons)
+    {
+        <article class="card">
+            <h3>@p.Title</h3>
+            <p class="meta">
+                @if (p.PreconDate is { } date)
+                {
+                    <span>@date.ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</span>
+                }
+                @if (p.Price is { } price)
+                {
+                    <span>@Money.Format(price, e.Currency)</span>
+                }
+                @if (p.EarlyBirdPrice is { } early && p.EarlyBirdEndDate is { } earlyEnd && Model.Visibility.LocalNow < earlyEnd.Date.AddDays(1))
+                {
+                    <span>Early bird @Money.Format(early, e.Currency) until @earlyEnd.ToString("d MMMM", System.Globalization.CultureInfo.InvariantCulture)</span>
+                }
+            </p>
+            @if (!string.IsNullOrWhiteSpace(p.Description))
+            {
+                <p>@p.Description</p>
+            }
+            @if (p.Speakers is { Count: > 0 } speakers)
+            {
+                <ul class="people">
+                    @foreach (var s in speakers)
+                    {
+                        <li>
+                            @if (SafeUrl.Web(s.PhotoUrl) is { } photo)
+                            {
+                                <img src="@photo" alt="" width="64" height="64" />
+                            }
+                            <strong>@s.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(s.Bio))
+                            {
+                                <span>@s.Bio</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (SafeUrl.Web(p.RegistrationUrl ?? e.PreconRegistrationUrl) is { } url && Model.Visibility.Phase is EventPhase.Upcoming)
+            {
+                <a class="button" href="@url">Register for this pre-con</a>
+            }
+        </article>
+    }
+</section>

@@ -16,5 +16,8 @@ public interface IEventRepository
 
     Task<IReadOnlyList<EventSummary>> GetPastEventsAsync(int brandId, DateOnly asOfDate, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    /// <summary>A published or cancelled event of this brand, or null.</summary>
+    Task<EventDetail?> GetEventBySlugAsync(int brandId, string slug, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ExternalEvent>> GetExternalEventsAsync(int brandId, DateOnly asOfDate, CancellationToken cancellationToken = default);
 }

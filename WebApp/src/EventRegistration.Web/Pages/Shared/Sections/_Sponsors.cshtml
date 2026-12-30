@@ -1,0 +1,39 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+<section id="sponsors" class="event-section">
+    <h2>Sponsors</h2>
+    @foreach (var level in Model.Detail.SponsorLevels.Where(l => l.Sponsors is { Count: > 0 }))
+    {
+        <h3>@level.Name</h3>
+        <ul class="sponsor-logos">
+            @foreach (var s in level.Sponsors!)
+            {
+                var url = SafeUrl.Web(s.WebsiteUrl);
+                var logo = SafeUrl.Web(s.LogoUrl);
+                <li>
+                    @if (url is not null)
+                    {
+                        <a href="@url" rel="noopener sponsored">
+                            @if (logo is not null)
+                            {
+                                <img src="@logo" alt="@s.Name" />
+                            }
+                            else
+                            {
+                                @s.Name
+                            }
+                        </a>
+                    }
+                    else if (logo is not null)
+                    {
+                        <img src="@logo" alt="@s.Name" />
+                    }
+                    else
+                    {
+                        @s.Name
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

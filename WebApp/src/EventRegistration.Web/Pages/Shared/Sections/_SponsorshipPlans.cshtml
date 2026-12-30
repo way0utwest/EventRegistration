@@ -1,0 +1,40 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+}
+<section id="sponsorship" class="event-section">
+    <h2>Sponsorship plans</h2>
+    @{
+        var priced = Model.Detail.SponsorLevels.Where(l => l.Price is not null).ToList();
+    }
+    @if (priced.Count > 0)
+    {
+        <table class="plans">
+            <thead>
+                <tr><th scope="col">Level</th><th scope="col">Price</th><th scope="col">Includes</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in priced)
+                {
+                    <tr>
+                        <th scope="row">@l.Name</th>
+                        <td>
+                            @Money.Format(l.Price!.Value, e.Currency)
+                            @if (l.EarlyBirdPrice is { } early && l.EarlyBirdEndDate is { } end && Model.Visibility.LocalNow < end.Date.AddDays(1))
+                            {
+                                <br /><small>@Money.Format(early, e.Currency) until @end.ToString("d MMMM", System.Globalization.CultureInfo.InvariantCulture)</small>
+                            }
+                        </td>
+                        <td>@l.Benefits</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    @Html.Raw(SafeMarkdown.ToHtml(e.SponsorshipPlan))
+    @if (Model.Visibility.ShowBecomeSponsor)
+    {
+        <p><a class="button" href="@SafeUrl.Web(e.SponsorPaymentUrl)">Become a sponsor</a></p>
+    }
+</section>

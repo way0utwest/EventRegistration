@@ -1,0 +1,47 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+    var vis = Model.Visibility;
+}
+<p class="status status-@vis.Phase.ToString().ToLowerInvariant()">@vis.StatusText</p>
+<dl>
+    <dt>Date</dt>
+    <dd>@Model.DateText</dd>
+    <dt>Time</dt>
+    <dd>@Model.TimeText</dd>
+    @if (e.Capacity is { } capacity)
+    {
+        <dt>Capacity</dt>
+        <dd>@capacity</dd>
+    }
+    @if (Model.LunchText is { } lunch)
+    {
+        <dt>Lunch</dt>
+        <dd>@lunch</dd>
+    }
+    @if (e.Deadline is { } deadline && vis.Phase is EventPhase.Upcoming)
+    {
+        <dt>Register by</dt>
+        <dd>@deadline.ToString("d MMMM yyyy, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</dd>
+    }
+    @if (vis.ShowCallForSpeakers && e.CallForSpeakersEndDate is { } cfsEnd)
+    {
+        <dt>Call for speakers closes</dt>
+        <dd>@cfsEnd.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</dd>
+    }
+    @if (e.EventNumber is { } number)
+    {
+        <dt>Event number</dt>
+        <dd>#@number</dd>
+    }
+</dl>
+@if (Model.Detail.Tags.Count > 0)
+{
+    <ul class="tags" aria-label="Tags">
+        @foreach (var tag in Model.Detail.Tags)
+        {
+            <li>@tag</li>
+        }
+    </ul>
+}

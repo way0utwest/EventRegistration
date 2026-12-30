@@ -38,6 +38,6 @@ DAB signs in as the SQL login `EventDataApi`, which must exist on `sql2025-51433
 | --- | --- |
 | `/` | Upcoming events, reserved dates, other events |
 | `/past` | Past events, 24 a page (`?p=2`) |
+| `/events/{slug}` | Event page, Poster layout. Side rail and Tabs come later, so every event uses Poster for now. |
+| `/coc`, `/data` | Code of conduct and privacy notice, from Markdown in `Content` |
 | `/health` | Healthy when DAB and its database answer |
-
-Event pages (`/events/{slug}`) come next. DAB returns only the first result set, so `web.GetEventBySlug` has to return one first.

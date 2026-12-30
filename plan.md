@@ -30,7 +30,7 @@ Items marked *assumed* are defaults to confirm or change.
 - `Users` and `Registration` are unchanged until phase 3.
 - `migrations` holds one script, `V001`, for the whole schema. `flyway.toml` also points at `callbacks`, which does not exist.
 - `flyway.user.toml` defines `development` and `shadow`. Flyway wipes `EventRegistration_Shadow`, so keep nothing in it.
-- `WebApp` has the Razor Pages solution with home, past and health pages, and unit tests. `DataApi` has the DAB config for five read procedures; `web.GetEventBySlug` is left out until it returns one result set.
+- `WebApp` has the Razor Pages solution with home, past and health pages, and unit tests. `DataApi` has the DAB config for all six read procedures. Event pages use the Poster layout.
 - The SQL login `EventDataApi` does not exist yet on any server, so `docker compose up` has not run against production.
 - No sample events are loaded. `Database/DevScripts` has a script for brands only.
 - The database work is not committed.
@@ -38,8 +38,8 @@ Items marked *assumed* are defaults to confirm or change.
 ### Next
 
 1. Commit the schema model and migration together.
-2. Change `web.GetEventBySlug` to return one result set (see Data API builder below).
-3. Add sample data, the DAB config and the web solution.
+2. Generate the migration for the new `web.GetEventBySlug` in Flyway Desktop.
+3. Build the Side rail and Tabs layouts, and Sessionize.
 
 ### Open items
 

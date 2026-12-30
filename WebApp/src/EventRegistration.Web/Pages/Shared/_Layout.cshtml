@@ -53,11 +53,11 @@
             {
                 @if (!string.IsNullOrEmpty(brand.CodeOfConductUrl))
                 {
-                    <a href="@brand.CodeOfConductUrl">Code of conduct</a>
+                    <a href="@BrandLinks.Relative(brand.CodeOfConductUrl, brand.HostName)">Code of conduct</a>
                 }
                 @if (!string.IsNullOrEmpty(brand.PrivacyUrl))
                 {
-                    <a href="@brand.PrivacyUrl">Privacy</a>
+                    <a href="@BrandLinks.Relative(brand.PrivacyUrl, brand.HostName)">Privacy</a>
                 }
                 @if (!string.IsNullOrEmpty(brand.ContactEmail))
                 {
