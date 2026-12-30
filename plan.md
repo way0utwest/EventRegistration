@@ -2,7 +2,7 @@
 
 A .NET web app on SQL Server that lists community data events for several brands, shows a page for each one, and later takes registrations. The model is [dayofdata.org](https://dayofdata.org/), with [Day of Data Jacksonville 2027 (#1168)](https://dayofdata.org/2027-05-15-dayofdata1168/) as the sample event. Event pages follow the Poster, Side rail and Tabs layouts in [Jeff Taylor's post](https://www.jefftaylor.io/post/new-layouts-for-day-of-data).
 
-**Status:** the phase 1 schema was applied to the development database on 2026-12-24 (see `Database/DBLog.md`). The first migration has been generated and tested on the shadow database. The web app skeleton runs through Data API builder: home and past event pages, against development and in containers.
+**Status:** phase 1 is done and meets its test on development (2026-12-30): home, past and event pages run through Data API builder, the Jacksonville page shows the right sections before, on and after its date, and brands stay separate. The `V003` migration for the changed `web.GetEventBySlug` is generated and tested on the shadow database. Phase 0 still lacks the `EventDataApi` login and a web app build in the pull request pipeline.
 
 ## 1. Decisions
 
@@ -28,25 +28,25 @@ Items marked *assumed* are defaults to confirm or change.
 
 - Dev has 16 tables and 6 `web` procedures: the phase 1 design, the `web` schema and `web_app` role, and static data for `Brands` (2 rows) and `Status` (4 rows).
 - `Users` and `Registration` are unchanged until phase 3.
-- `migrations` holds one script, `V001`, for the whole schema. `flyway.toml` also points at `callbacks`, which does not exist.
+- `migrations` holds `V001` (whole schema), `V002` (user links) and `V003` (`web.GetEventBySlug` returns one row with JSON columns). Shadow is at `V003`; development matches the schema model. `flyway.toml` also points at `callbacks`, which does not exist.
 - `flyway.user.toml` defines `development` and `shadow`. Flyway wipes `EventRegistration_Shadow`, so keep nothing in it.
-- `WebApp` has the Razor Pages solution with home, past and health pages, and unit tests. `DataApi` has the DAB config for all six read procedures. Event pages use the Poster layout.
+- `WebApp` has the Razor Pages solution: home, past, event (Poster layout), code of conduct, privacy and health pages, with 84 tests. Page tests run the whole app against a fake DAB with a fixed clock. `DataApi` has the DAB config for all six read procedures.
+- Sample data in development: Day of Data has Jacksonville #1168. SQL Saturday has Lima, Houston and Seattle (past) and Atlanta and Richmond (upcoming). Scripts are in `Database/DevScripts`.
+- Locally, `dayofdata.org.localhost:5080` and `sqlsaturday.com.localhost:5080` open each brand.
 - The SQL login `EventDataApi` does not exist yet on any server, so `docker compose up` has not run against production.
-- No sample events are loaded. `Database/DevScripts` has a script for brands only.
-- The database work is not committed.
+- The code of conduct and privacy pages have draft wording.
 
 ### Next
 
-1. Commit the schema model and migration together.
-2. Generate the migration for the new `web.GetEventBySlug` in Flyway Desktop.
-3. Build the Side rail and Tabs layouts, and Sessionize.
+1. Finish phase 0: create `EventDataApi` on `sql2025-51433`, run `docker compose up`, and build and test the web app and DAB in the pull request pipeline.
+2. Phase 2: Side rail and Tabs layouts, Sessionize, RSS.
 
 ### Open items
 
 - `Brands` static data has placeholders: both brands use `admin@sqlsaturday.com`, and the SQL Saturday privacy and code of conduct URLs are guesses. Confirm before anything goes public.
 - The page plan lists a Volunteers section, but no table or setting holds its link or text. If it is a link, add a column such as `VolunteerUrl` to `EventPageSettings`.
 - Create the `callbacks` folder or remove the reference in `flyway.toml`.
-- `.gitignore` does not yet list `.env`. Add it before any password file exists.
+- Replace the draft code of conduct and privacy wording in `WebApp/src/EventRegistration.Web/Content`.
 
 ### Still to fix (phase 3)
 
@@ -298,7 +298,7 @@ Organizer sign-in, event editing, attendee export and badge check-in come after 
 | Phase | Work | Done when |
 | --- | --- | --- |
 | 0. Foundation | Shadow and test databases, Flyway baseline, solution skeleton, DAB config, web app and DAB containers, pull request pipeline | Flyway deploys to an empty test database on this machine; the app runs with `dotnet run` and `dab start` against development, and with `docker compose up` on Windows 10 and 11 |
-| 1. Show events | Apply the schema model, sample data, home and past pages, Poster layout | Jacksonville page shows the right sections before and after its date; brands stay separate |
+| 1. Show events (done) | Apply the schema model, sample data, home and past pages, Poster layout | Jacksonville page shows the right sections before and after its date; brands stay separate |
 | 2. Finish pages | Sessionize, Side rail, Tabs, RSS, Azure deployment of the web app and DAB | All three layouts work live on desktop and phone |
 | 3. Registration | `Users`, `Registration`, sign-up, email verification, waitlist, retention job | Concurrent sign-ups never exceed capacity; data past 3 years is removed |
 | 4. Organizer tools | Sign-in, event editor, export, check-in | An organizer can run an event without a developer |

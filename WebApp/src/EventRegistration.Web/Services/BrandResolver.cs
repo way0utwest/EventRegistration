@@ -28,6 +28,8 @@ public sealed class BrandResolver(IEventRepository repository, IMemoryCache cach
     /// <summary>
     /// Turns a request host into the host name stored in Brands: lower case, no port, no leading www.
     /// Local addresses use the configured default brand, or none.
+    /// A name under .localhost, such as dayofdata.org.localhost, stands for the brand host in front of it,
+    /// so each brand can be opened locally. Browsers send every *.localhost name to this machine.
     /// </summary>
     internal static string? BrandHostName(string requestHost, string? defaultHostName)
     {
@@ -35,6 +37,16 @@ public sealed class BrandResolver(IEventRepository repository, IMemoryCache cach
         if (host.StartsWith("www.", StringComparison.Ordinal))
         {
             host = host[4..];
+        }
+
+        const string LocalSuffix = ".localhost";
+        if (host.EndsWith(LocalSuffix, StringComparison.Ordinal) && host.Length > LocalSuffix.Length)
+        {
+            host = host[..^LocalSuffix.Length];
+            if (host.StartsWith("www.", StringComparison.Ordinal))
+            {
+                host = host[4..];
+            }
         }
 
         if (host is "localhost" or "127.0.0.1" or "[::1]" or "::1" or "host.docker.internal")

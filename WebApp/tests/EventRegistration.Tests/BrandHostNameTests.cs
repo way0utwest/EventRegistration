@@ -9,6 +9,8 @@ public class BrandHostNameTests
     [InlineData("www.DayOfData.org", "dayofdata.org")]
     [InlineData("SQLSaturday.com", "sqlsaturday.com")]
     [InlineData("unknown.example", "unknown.example")]
+    [InlineData("dayofdata.org.localhost", "dayofdata.org")]
+    [InlineData("www.sqlsaturday.com.localhost", "sqlsaturday.com")]
     public void Uses_the_request_host(string requestHost, string expected) =>
         Assert.Equal(expected, BrandResolver.BrandHostName(requestHost, defaultHostName: "sqlsaturday.com"));
 

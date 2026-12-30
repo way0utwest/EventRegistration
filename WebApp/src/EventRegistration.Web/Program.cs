@@ -56,3 +56,6 @@ app.MapHealthChecks("/health");
 app.MapRazorPages().WithStaticAssets();
 
 app.Run();
+
+// Lets the page tests start the app with WebApplicationFactory.
+public partial class Program;

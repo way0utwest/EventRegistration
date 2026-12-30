@@ -95,9 +95,9 @@ h2 { border-bottom: 3px solid var(--color-secondary); padding-bottom: .25rem; ma
 
 .sponsor-logos { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
 .sponsor-logos img { max-height: 70px; max-width: 220px; }
-.plans { width: 100%; border-collapse: collapse; }
-.plans th, .plans td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
-.plans thead th { font-size: .85rem; text-transform: uppercase; color: #666; }
+.event-section table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.event-section th, .event-section td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+.event-section thead th { font-size: .85rem; text-transform: uppercase; color: #666; }
 
 .zeffy-embed { width: 100%; height: 900px; border: 0; }
 .map-embed { width: 100%; height: 320px; border: 0; border-radius: 8px; }

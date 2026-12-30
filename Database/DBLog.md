@@ -2,6 +2,24 @@
 
 Newest entries first.
 
+## 2026-12-30: V003 migration for web.GetEventBySlug
+
+Generated `V003_20261230132941__get_event_by_slug_one_result.sql` with the Flyway CLI (`diff` from the schema model, then `generate`). It holds one change: `ALTER PROCEDURE [web].[GetEventBySlug]`, matching the schema model.
+
+- Code analysis: no errors and no SQL Server 2019 version violations. Three style warnings, ST06 (1) and ST09 (2), which are set to warnings.
+- Applied to `EventRegistration_Shadow`, now at V003. The procedure there returns the same 48 columns as development, including the 5 JSON columns.
+- Development already had the change. The Flyway MCP server finds no difference between development and the schema model.
+- Run Flyway from PowerShell with `flyway.cmd`. The Unix `flyway` script in Git Bash cannot load the Windows authentication DLL.
+- `*.sarif` code analysis reports are now ignored, like `report.html`.
+
+## 2026-12-30: Jacksonville sample event script
+
+Added `DevScripts/04-SeedDayOfDataJacksonville.sql`: Day of Data Jacksonville 2027 (#1168), the plan's sample event, under the Day of Data brand. It adds the venue (with map, parking and hotel notes), the event, page settings with a Markdown sponsorship plan, links, one organizer, two pre-cons with speakers, four sponsor levels with early-bird prices, and tags. It is a dev script, not a migration, and is safe to run again.
+
+- Times (08:00 to 17:00) and the time zone are assumed. Pre-con descriptions and speaker bios are summaries.
+- The source page says registration is "Open" but gives no link and its text says it is not open. The event has no registration URL, so the page shows "Registration not open yet".
+- Run twice on development, where the event got ID 7. It shows for Day of Data and returns 404 for SQL Saturday.
+
 ## 2026-12-30: web.GetEventBySlug returns one result set
 
 Changed `web.GetEventBySlug` in the schema model and in development. Data API builder returns only the first result set, so the procedure now returns one row: the event, page settings and venue, plus `LinksJson`, `OrganizersJson`, `PreconsJson` (with speakers), `SponsorLevelsJson` (with sponsors) and `TagsJson`, built with `FOR JSON PATH`. A JSON column is NULL when its list is empty. Parameters and permissions are unchanged.

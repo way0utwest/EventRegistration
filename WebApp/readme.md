@@ -22,7 +22,7 @@ Needs the .NET 10 SDK and the DAB command-line tool (`dotnet tool install -g Mic
    dotnet run --project src/EventRegistration.Web
    ```
 
-   Open http://localhost:5080. `localhost` is not a brand host name, so `Brands:DefaultHostName` in `appsettings.Development.json` picks the brand (SQL Saturday).
+   Open http://localhost:5080. `localhost` is not a brand host name, so `Brands:DefaultHostName` in `appsettings.Development.json` picks the brand (SQL Saturday). To open a particular brand, put `.localhost` after its host name: http://dayofdata.org.localhost:5080 or http://sqlsaturday.com.localhost:5080.
 
 3. Run the tests with `dotnet test`.
 
