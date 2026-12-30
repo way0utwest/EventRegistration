@@ -1,0 +1,20 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var vis = Model.Visibility;
+}
+<section id="register" class="event-section">
+    <h2>Register</h2>
+    @if (vis.RegistrationClosedByDeadline)
+    {
+        <p>Registration has closed.</p>
+    }
+    else if (vis.ZeffyEmbedUrl is { } zeffy)
+    {
+        <iframe class="zeffy-embed" title="Registration form" src="@zeffy" allowpaymentrequest allowtransparency="true" loading="lazy"></iframe>
+    }
+    else
+    {
+        <p>Registration is open. <a class="button" href="@SafeUrl.Web(Model.Event.RegistrationUrl)">Register now</a></p>
+    }
+</section>

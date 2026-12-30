@@ -1,0 +1,18 @@
+{
+  "value": [
+    {
+      "ID": 1,
+      "Name": "Day of Data",
+      "Slug": "day-of-data",
+      "HostName": "dayofdata.org",
+      "LogoUrl": "https://dayofdata.org/assets/img/logos/Just_icon_Color.png",
+      "ColorPrimary": "#12303B",
+      "ColorSecondary": "#ED4D31",
+      "ColorButton": "#F2B544",
+      "ColorLink": "#2B5F8C",
+      "ContactEmail": "admin@sqlsaturday.com",
+      "PrivacyUrl": "https://dayofdata.org/data",
+      "CodeOfConductUrl": "https://dayofdata.org/coc"
+    }
+  ]
+}

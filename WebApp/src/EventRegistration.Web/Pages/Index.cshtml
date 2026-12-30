@@ -1,0 +1,51 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Upcoming events";
+}
+
+<section class="intro">
+    <h1>@Model.Brand.Name events</h1>
+</section>
+
+<section aria-labelledby="upcoming">
+    <h2 id="upcoming">Upcoming events</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <p class="empty">No upcoming events are announced yet.</p>
+    }
+    else
+    {
+        <partial name="_EventList" model="Model.Upcoming" />
+    }
+</section>
+
+@if (Model.Reserved.Count > 0)
+{
+    <section aria-labelledby="reserved">
+        <h2 id="reserved">Reserved dates</h2>
+        <partial name="_EventList" model="Model.Reserved" />
+    </section>
+}
+
+@if (Model.External.Count > 0)
+{
+    <section aria-labelledby="other">
+        <h2 id="other">Other events</h2>
+        <ul class="event-list">
+            @foreach (var x in Model.External)
+            {
+                <li class="event-card">
+                    <div class="event-date">
+                        <span class="month">@x.StartDate.ToString("MMM")</span>
+                        <span class="day">@x.StartDate.Day</span>
+                        <span class="year">@x.StartDate.Year</span>
+                    </div>
+                    <div class="event-body">
+                        <h3><a href="@x.Url" rel="noopener">@x.Name</a></h3>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}

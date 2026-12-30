@@ -1,0 +1,67 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+    var vis = Model.Visibility;
+}
+
+<header class="poster-header">
+    <div class="poster-title">
+        @if (!string.IsNullOrEmpty(SafeUrl.Web(e.LogoUrl)))
+        {
+            <img class="poster-logo" src="@SafeUrl.Web(e.LogoUrl)" alt="@e.Title logo" />
+        }
+        <div>
+            <h1>@e.Title</h1>
+            <p class="poster-meta">
+                <span>@Model.DateText</span>
+                <span>@Model.Detail.Location</span>
+                @if (e.Capacity is { } capacity)
+                {
+                    <span>@capacity places</span>
+                }
+                @if (Model.LunchText is { } lunch)
+                {
+                    <span>Lunch @lunch</span>
+                }
+            </p>
+        </div>
+    </div>
+    <partial name="Sections/_Actions" model="Model" />
+</header>
+
+<nav class="section-menu" aria-label="Sections">
+    @foreach (var (id, label) in Model.Sections)
+    {
+        <a href="#@id">@label</a>
+    }
+</nav>
+
+<div class="poster-body">
+    <div class="poster-main">
+        <partial name="Sections/_Details" model="Model" />
+        @if (vis.ShowRegister || vis.RegistrationClosedByDeadline)
+        {
+            <partial name="Sections/_Register" model="Model" />
+        }
+        <partial name="Sections/_Location" model="Model" />
+        @if (vis.ShowPrecons)
+        {
+            <partial name="Sections/_Precons" model="Model" />
+        }
+        <partial name="Sections/_Sessionize" model="Model" />
+        @if (vis.ShowSponsors)
+        {
+            <partial name="Sections/_Sponsors" model="Model" />
+        }
+        @if (vis.ShowSponsorshipPlans)
+        {
+            <partial name="Sections/_SponsorshipPlans" model="Model" />
+        }
+        <partial name="Sections/_Contact" model="Model" />
+        <partial name="Sections/_Policies" model="Model" />
+    </div>
+    <aside class="status-panel" aria-label="Event status">
+        <partial name="Sections/_Status" model="Model" />
+    </aside>
+</div>

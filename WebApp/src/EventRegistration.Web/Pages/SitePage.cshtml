@@ -1,0 +1,10 @@
+@page "/{slug:regex(^(coc|data)$)}"
+@model SitePageModel
+@{
+    ViewData["Title"] = Model.Heading;
+}
+
+<article class="site-page">
+    <h1>@Model.Heading</h1>
+    @Html.Raw(Model.Html)
+</article>

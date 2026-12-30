@@ -1,0 +1,28 @@
+@using EventRegistration.Web.Pages.Events
+@model EventPageView
+@{
+    var e = Model.Event;
+    var vis = Model.Visibility;
+}
+@* Sessionize content comes in phase 2. Until then these sections link out. *@
+@if (vis.ShowSchedule)
+{
+    <section id="schedule" class="event-section">
+        <h2>Schedule</h2>
+        <p><a href="@SafeUrl.Web(e.SessionizeScheduleUrl)" rel="noopener">View the schedule on Sessionize</a></p>
+    </section>
+}
+@if (vis.ShowSpeakers)
+{
+    <section id="speakers" class="event-section">
+        <h2>Speakers</h2>
+        <p><a href="@SafeUrl.Web(e.SessionizeSpeakersUrl)" rel="noopener">See the speakers on Sessionize</a></p>
+    </section>
+}
+@if (vis.ShowSessions)
+{
+    <section id="sessions" class="event-section">
+        <h2>Sessions</h2>
+        <p><a href="@SafeUrl.Web(e.SessionizeSessionsUrl)" rel="noopener">See the sessions on Sessionize</a></p>
+    </section>
+}
